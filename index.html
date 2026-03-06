@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TanStack Query Cheat Sheet</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #111118;
+        --surface2: #1a1a24;
+        --border: #2a2a3a;
+        --accent: #e2ff5d;
+        --accent2: #5dffcc;
+        --accent3: #ff5d8f;
+        --accent4: #5d9fff;
+        --text: #e8e8f0;
+        --muted: #6b6b85;
+        --tag-bg: #1e1e2e;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Syne', sans-serif;
+        line-height: 1.6;
+        padding: 48px 32px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 56px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .header-left h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        color: var(--accent);
+      }
+
+      .header-left p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-top: 6px;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .version-tag {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--accent2);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.75rem;
+        padding: 6px 12px;
+        border-radius: 4px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+
+      .card:hover {
+        border-color: #3a3a50;
+      }
+
+      .card-wide {
+        grid-column: 1 / -1;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .card-header h2 {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+
+      .card-header .tag {
+        margin-left: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        background: var(--tag-bg);
+        padding: 2px 8px;
+        border-radius: 3px;
+        border: 1px solid var(--border);
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .note {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 14px;
+        font-family: 'JetBrains Mono', monospace;
+        line-height: 1.5;
+      }
+
+      .note strong {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .note .g {
+        color: var(--accent2);
+      }
+      .note .r {
+        color: var(--accent3);
+      }
+      .note .b {
+        color: var(--accent4);
+      }
+
+      pre {
+        background: #0d0d14;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.78rem;
+        line-height: 1.7;
+      }
+
+      pre + pre {
+        margin-top: 12px;
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 16px 0;
+      }
+
+      /* Syntax highlighting */
+      .k {
+        color: #c792ea;
+      } /* keyword */
+      .f {
+        color: #82aaff;
+      } /* function */
+      .s {
+        color: #c3e88d;
+      } /* string */
+      .n {
+        color: #f78c6c;
+      } /* number/constant */
+      .c {
+        color: #546e7a;
+        font-style: italic;
+      } /* comment */
+      .p {
+        color: var(--accent2);
+      } /* property/key */
+      .t {
+        color: var(--accent);
+        font-weight: 600;
+      } /* type/important */
+      .v {
+        color: #eeffff;
+      } /* variable */
+      .o {
+        color: var(--muted);
+      } /* operator/punctuation */
+
+      .inline-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .pill {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        padding: 4px 10px;
+        border-radius: 3px;
+        border: 1px solid var(--border);
+        background: var(--tag-bg);
+      }
+
+      .pill.y {
+        color: var(--accent);
+        border-color: #3a3f10;
+        background: #1c1f0a;
+      }
+      .pill.g {
+        color: var(--accent2);
+        border-color: #10403a;
+        background: #0a1f1e;
+      }
+      .pill.r {
+        color: var(--accent3);
+        border-color: #401030;
+        background: #1f0a18;
+      }
+      .pill.b {
+        color: var(--accent4);
+        border-color: #103040;
+        background: #0a181f;
+      }
+
+      .section-label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      footer {
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      footer p {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+      }
+
+      @media (max-width: 680px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .inline-grid {
+          grid-template-columns: 1fr;
+        }
+        body {
+          padding: 24px 16px;
+        }
+        .header-left h1 {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-left">
+        <h1>TanStack Query</h1>
+        <p>// cheat sheet — useQuery · useInfiniteQuery · cache</p>
+      </div>
+      <span class="version-tag">v5 · React</span>
+    </header>
+
+    <div class="grid">
+      <!-- useQuery minimal -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #e2ff5d"></div>
+          <h2>useQuery — Minimal</h2>
+          <span class="tag">basic</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            The two required fields are <strong>queryKey</strong> and
+            <strong>queryFn</strong>. Everything else is optional.
+          </p>
+          <pre><span class="k">const</span> <span class="v">{ data, isPending, isError, error }</span> <span class="o">=</span> <span class="f">useQuery</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">],</span>
+  <span class="p">queryFn</span><span class="o">:</span> <span class="o">()</span> <span class="k">=></span> <span class="f">fetch</span><span class="o">(</span><span class="s">'/api/users'</span><span class="o">).</span><span class="f">then</span><span class="o">(</span><span class="v">r</span> <span class="k">=></span> <span class="v">r</span><span class="o">.</span><span class="f">json</span><span class="o">()),</span>
+<span class="o">})</span></pre>
+        </div>
+      </div>
+
+      <!-- useQuery with params -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #5dffcc"></div>
+          <h2>useQuery — With Variables</h2>
+          <span class="tag">dynamic key</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            Include variables in the key. The query
+            <strong>automatically re-fetches</strong> when the key changes.
+          </p>
+          <pre><span class="k">const</span> <span class="v">{ data }</span> <span class="o">=</span> <span class="f">useQuery</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'user'</span><span class="o">,</span> <span class="v">userId</span><span class="o">],</span>       <span class="c">// re-fetches when userId changes</span>
+  <span class="p">queryFn</span><span class="o">:</span> <span class="o">({</span> <span class="v">queryKey</span> <span class="o">})</span> <span class="k">=></span> <span class="o">{</span>
+    <span class="k">const</span> <span class="o">[</span><span class="v">_key</span><span class="o">,</span> <span class="v">id</span><span class="o">]</span> <span class="o">=</span> <span class="v">queryKey</span>
+    <span class="k">return</span> <span class="f">fetch</span><span class="o">(</span><span class="s">`/api/users/<span class="o">${</span><span class="v">id</span><span class="o">}</span>`</span><span class="o">).</span><span class="f">then</span><span class="o">(</span><span class="v">r</span> <span class="k">=></span> <span class="v">r</span><span class="o">.</span><span class="f">json</span><span class="o">())</span>
+  <span class="o">},</span>
+  <span class="p">enabled</span><span class="o">:</span> <span class="o">!!</span><span class="v">userId</span><span class="o">,</span>              <span class="c">// skip if no userId</span>
+<span class="o">})</span></pre>
+        </div>
+      </div>
+
+      <!-- useQuery options -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #5d9fff"></div>
+          <h2>useQuery — Common Options</h2>
+          <span class="tag">config</span>
+        </div>
+        <div class="card-body">
+          <pre><span class="f">useQuery</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'posts'</span><span class="o">],</span>
+  <span class="p">queryFn</span><span class="o">:</span> <span class="v">fetchPosts</span><span class="o">,</span>
+
+  <span class="p">staleTime</span><span class="o">:</span> <span class="n">1000</span> <span class="o">*</span> <span class="n">60</span> <span class="o">*</span> <span class="n">5</span><span class="o">,</span>   <span class="c">// fresh for 5min, no refetch</span>
+  <span class="p">gcTime</span><span class="o">:</span> <span class="n">1000</span> <span class="o">*</span> <span class="n">60</span> <span class="o">*</span> <span class="n">10</span><span class="o">,</span>    <span class="c">// keep in cache 10min after unused</span>
+  <span class="p">refetchOnWindowFocus</span><span class="o">:</span> <span class="k">false</span><span class="o">,</span> <span class="c">// don't refetch on tab switch</span>
+  <span class="p">refetchInterval</span><span class="o">:</span> <span class="n">5000</span><span class="o">,</span>     <span class="c">// poll every 5 seconds</span>
+  <span class="p">retry</span><span class="o">:</span> <span class="n">2</span><span class="o">,</span>                   <span class="c">// retry failed requests twice</span>
+  <span class="p">select</span><span class="o">:</span> <span class="v">data</span> <span class="k">=></span> <span class="v">data</span><span class="o">.</span><span class="v">users</span><span class="o">,</span> <span class="c">// transform returned data</span>
+  <span class="p">placeholderData</span><span class="o">:</span> <span class="v">keepPreviousData</span><span class="o">,</span> <span class="c">// keep old data while fetching</span>
+<span class="o">})</span></pre>
+        </div>
+      </div>
+
+      <!-- return values -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #ff5d8f"></div>
+          <h2>useQuery — Return Values</h2>
+          <span class="tag">destructuring</span>
+        </div>
+        <div class="card-body">
+          <pre><span class="k">const</span> <span class="o">{</span>
+  <span class="p">data</span><span class="o">,</span>             <span class="c">// resolved data (undefined until loaded)</span>
+  <span class="p">isPending</span><span class="o">,</span>        <span class="c">// true = no data yet + fetching</span>
+  <span class="p">isFetching</span><span class="o">,</span>       <span class="c">// true = any background fetch in progress</span>
+  <span class="p">isLoading</span><span class="o">,</span>        <span class="c">// alias for isPending (v5)</span>
+  <span class="p">isError</span><span class="o">,</span>          <span class="c">// true = last fetch threw</span>
+  <span class="p">error</span><span class="o">,</span>            <span class="c">// the thrown Error object</span>
+  <span class="p">isSuccess</span><span class="o">,</span>        <span class="c">// true = data available</span>
+  <span class="p">isStale</span><span class="o">,</span>          <span class="c">// true = past staleTime</span>
+  <span class="p">status</span><span class="o">,</span>           <span class="c">// 'pending' | 'error' | 'success'</span>
+  <span class="p">fetchStatus</span><span class="o">,</span>      <span class="c">// 'fetching' | 'paused' | 'idle'</span>
+  <span class="p">refetch</span><span class="o">,</span>          <span class="c">// fn() to manually trigger refetch</span>
+<span class="o">}</span> <span class="o">=</span> <span class="f">useQuery</span><span class="o">(...)</span></pre>
+        </div>
+      </div>
+
+      <!-- useInfiniteQuery -->
+      <div class="card card-wide">
+        <div class="card-header">
+          <div class="card-dot" style="background: #e2ff5d"></div>
+          <h2>useInfiniteQuery — Minimal</h2>
+          <span class="tag">pagination</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            Requires <strong>queryKey</strong>, <strong>queryFn</strong>,
+            <strong>initialPageParam</strong>, and
+            <strong>getNextPageParam</strong>. Pages accumulate in
+            <span class="g">data.pages[]</span>.
+          </p>
+          <div class="inline-grid">
+            <div>
+              <div class="section-label">hook setup</div>
+              <pre><span class="k">const</span> <span class="o">{</span>
+  <span class="p">data</span><span class="o">,</span>
+  <span class="p">fetchNextPage</span><span class="o">,</span>
+  <span class="p">hasNextPage</span><span class="o">,</span>
+  <span class="p">isFetchingNextPage</span><span class="o">,</span>
+<span class="o">}</span> <span class="o">=</span> <span class="f">useInfiniteQuery</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'posts'</span><span class="o">],</span>
+  <span class="p">queryFn</span><span class="o">:</span> <span class="o">({</span> <span class="v">pageParam</span> <span class="o">})</span> <span class="k">=></span>
+    <span class="f">fetch</span><span class="o">(</span><span class="s">`/api/posts?cursor=<span class="o">${</span><span class="v">pageParam</span><span class="o">}</span>`</span><span class="o">)</span>
+      <span class="o">.</span><span class="f">then</span><span class="o">(</span><span class="v">r</span> <span class="k">=></span> <span class="v">r</span><span class="o">.</span><span class="f">json</span><span class="o">()),</span>
+
+  <span class="p">initialPageParam</span><span class="o">:</span> <span class="n">0</span><span class="o">,</span>
+
+  <span class="c">// return undefined to signal no more pages</span>
+  <span class="p">getNextPageParam</span><span class="o">:</span> <span class="o">(</span><span class="v">lastPage</span><span class="o">)</span> <span class="k">=></span>
+    <span class="v">lastPage</span><span class="o">.</span><span class="v">nextCursor</span> <span class="o">??</span> <span class="k">undefined</span><span class="o">,</span>
+<span class="o">})</span></pre>
+            </div>
+            <div>
+              <div class="section-label">rendering pages</div>
+              <pre><span class="c">// data.pages = array of page results</span>
+<span class="c">// flatten to render all items</span>
+<span class="k">const</span> <span class="v">allPosts</span> <span class="o">=</span> <span class="v">data</span><span class="o">?.</span><span class="v">pages</span>
+  <span class="o">.</span><span class="f">flatMap</span><span class="o">(</span><span class="v">page</span> <span class="k">=></span> <span class="v">page</span><span class="o">.</span><span class="v">posts</span><span class="o">)</span>
+
+<span class="c">// load more button</span>
+<span class="o">&lt;</span><span class="t">button</span>
+  <span class="p">onClick</span><span class="o">={</span><span class="v">fetchNextPage</span><span class="o">}</span>
+  <span class="p">disabled</span><span class="o">={!</span><span class="v">hasNextPage</span> <span class="o">||</span> <span class="v">isFetchingNextPage</span><span class="o">}</span>
+<span class="o">&gt;</span>
+  <span class="o">{</span><span class="v">isFetchingNextPage</span> <span class="o">?</span> <span class="s">'Loading...'</span> <span class="o">:</span> <span class="s">'Load More'</span><span class="o">}</span>
+<span class="o">&lt;/</span><span class="t">button</span><span class="o">&gt;</span>
+
+<span class="c">// offset-based (pages instead of cursors)</span>
+<span class="p">getNextPageParam</span><span class="o">:</span> <span class="o">(</span><span class="v">lastPage</span><span class="o">,</span> <span class="v">allPages</span><span class="o">)</span> <span class="k">=></span>
+  <span class="v">lastPage</span><span class="o">.</span><span class="v">length</span> <span class="o">?</span> <span class="v">allPages</span><span class="o">.</span><span class="v">length</span> <span class="o">:</span> <span class="k">undefined</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Query Keys -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #5dffcc"></div>
+          <h2>Query Key Conventions</h2>
+          <span class="tag">cache keys</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            Keys are <strong>hierarchical arrays</strong>. More specific keys
+            nest under general ones — useful for bulk invalidation.
+          </p>
+          <pre><span class="c">// ── collections ─────────────────────────────</span>
+<span class="o">[</span><span class="s">'users'</span><span class="o">]</span>                     <span class="c">// all users</span>
+<span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'list'</span><span class="o">]</span>             <span class="c">// user list view</span>
+<span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'list'</span><span class="o">,</span> <span class="o">{</span> <span class="p">active</span><span class="o">:</span> <span class="k">true</span> <span class="o">}]</span>  <span class="c">// filtered</span>
+
+<span class="c">// ── single items ────────────────────────────</span>
+<span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">userId</span><span class="o">]</span>   <span class="c">// one user</span>
+<span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">userId</span><span class="o">,</span> <span class="s">'posts'</span><span class="o">]</span>   <span class="c">// user's posts</span>
+
+<span class="c">// ── tip: use factory functions ───────────────</span>
+<span class="k">const</span> <span class="v">userKeys</span> <span class="o">=</span> <span class="o">{</span>
+  <span class="p">all</span><span class="o">:</span>    <span class="o">()</span> <span class="k">=></span> <span class="o">[</span><span class="s">'users'</span><span class="o">],</span>
+  <span class="p">lists</span><span class="o">:</span>  <span class="o">()</span> <span class="k">=></span> <span class="o">[...</span><span class="v">userKeys</span><span class="o">.</span><span class="f">all</span><span class="o">(),</span> <span class="s">'list'</span><span class="o">],</span>
+  <span class="p">detail</span><span class="o">:</span> <span class="o">(</span><span class="v">id</span><span class="o">)</span> <span class="k">=></span> <span class="o">[...</span><span class="v">userKeys</span><span class="o">.</span><span class="f">all</span><span class="o">(),</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">id</span><span class="o">],</span>
+<span class="o">}</span></pre>
+          <div class="pill-row">
+            <span class="pill y">strings only = global</span>
+            <span class="pill g">objects in key = filtered variants</span>
+            <span class="pill b">factory fns = no typos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- invalidation -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #ff5d8f"></div>
+          <h2>Cache Invalidation</h2>
+          <span class="tag">queryClient</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            Invalidation marks cached data as stale and triggers a background
+            refetch <span class="r">if the query is currently observed</span>.
+          </p>
+          <pre><span class="k">const</span> <span class="v">queryClient</span> <span class="o">=</span> <span class="f">useQueryClient</span><span class="o">()</span>
+
+<span class="c">// invalidate everything under 'users'</span>
+<span class="v">queryClient</span><span class="o">.</span><span class="f">invalidateQueries</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">]</span>
+<span class="o">})</span>
+
+<span class="c">// invalidate exact key only</span>
+<span class="v">queryClient</span><span class="o">.</span><span class="f">invalidateQueries</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">userId</span><span class="o">],</span>
+  <span class="p">exact</span><span class="o">:</span> <span class="k">true</span><span class="o">,</span>
+<span class="o">})</span>
+
+<span class="c">// remove from cache entirely (no refetch)</span>
+<span class="v">queryClient</span><span class="o">.</span><span class="f">removeQueries</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">userId</span><span class="o">]</span>
+<span class="o">})</span></pre>
+        </div>
+      </div>
+
+      <!-- setQueryData -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #5d9fff"></div>
+          <h2>Direct Cache Writes</h2>
+          <span class="tag">setQueryData</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            Use <strong>setQueryData</strong> to manually update the cache —
+            common after a mutation when you already have the new value.
+          </p>
+          <pre><span class="c">// overwrite cache for one user</span>
+<span class="v">queryClient</span><span class="o">.</span><span class="f">setQueryData</span><span class="o">(</span>
+  <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">userId</span><span class="o">],</span>
+  <span class="v">updatedUser</span>                  <span class="c">// new data or updater fn</span>
+<span class="o">)</span>
+
+<span class="c">// updater fn — merge instead of replace</span>
+<span class="v">queryClient</span><span class="o">.</span><span class="f">setQueryData</span><span class="o">(</span>
+  <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">userId</span><span class="o">],</span>
+  <span class="o">(</span><span class="v">old</span><span class="o">)</span> <span class="k">=></span> <span class="o">({</span> <span class="o">...</span><span class="v">old</span><span class="o">,</span> <span class="o">...</span><span class="v">patch</span> <span class="o">})</span>
+<span class="o">)</span>
+
+<span class="c">// update an item inside a list</span>
+<span class="v">queryClient</span><span class="o">.</span><span class="f">setQueryData</span><span class="o">(</span>
+  <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'list'</span><span class="o">],</span>
+  <span class="o">(</span><span class="v">old</span><span class="o">)</span> <span class="k">=></span> <span class="v">old</span><span class="o">.</span><span class="f">map</span><span class="o">(</span><span class="v">u</span> <span class="k">=></span>
+    <span class="v">u</span><span class="o">.</span><span class="v">id</span> <span class="o">===</span> <span class="v">userId</span> <span class="o">?</span> <span class="o">{</span> <span class="o">...</span><span class="v">u</span><span class="o">,</span> <span class="o">...</span><span class="v">patch</span> <span class="o">}</span> <span class="o">:</span> <span class="v">u</span>
+  <span class="o">)</span>
+<span class="o">)</span></pre>
+        </div>
+      </div>
+
+      <!-- useMutation + optimistic -->
+      <div class="card card-wide">
+        <div class="card-header">
+          <div class="card-dot" style="background: #e2ff5d"></div>
+          <h2>useMutation — With Optimistic Update</h2>
+          <span class="tag">mutations</span>
+        </div>
+        <div class="card-body">
+          <div class="inline-grid">
+            <div>
+              <div class="section-label">minimal mutation</div>
+              <pre><span class="k">const</span> <span class="v">mutation</span> <span class="o">=</span> <span class="f">useMutation</span><span class="o">({</span>
+  <span class="p">mutationFn</span><span class="o">:</span> <span class="o">(</span><span class="v">newUser</span><span class="o">)</span> <span class="k">=></span>
+    <span class="f">fetch</span><span class="o">(</span><span class="s">'/api/users'</span><span class="o">,</span> <span class="o">{</span>
+      <span class="p">method</span><span class="o">:</span> <span class="s">'POST'</span><span class="o">,</span>
+      <span class="p">body</span><span class="o">:</span> <span class="t">JSON</span><span class="o">.</span><span class="f">stringify</span><span class="o">(</span><span class="v">newUser</span><span class="o">),</span>
+    <span class="o">}).</span><span class="f">then</span><span class="o">(</span><span class="v">r</span> <span class="k">=></span> <span class="v">r</span><span class="o">.</span><span class="f">json</span><span class="o">()),</span>
+
+  <span class="p">onSuccess</span><span class="o">:</span> <span class="o">()</span> <span class="k">=></span> <span class="o">{</span>
+    <span class="c">// simplest: just invalidate</span>
+    <span class="v">queryClient</span><span class="o">.</span><span class="f">invalidateQueries</span><span class="o">({</span>
+      <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">]</span>
+    <span class="o">})</span>
+  <span class="o">},</span>
+<span class="o">})</span>
+
+<span class="c">// trigger it</span>
+<span class="v">mutation</span><span class="o">.</span><span class="f">mutate</span><span class="o">(</span><span class="o">{</span> <span class="p">name</span><span class="o">:</span> <span class="s">'Alice'</span> <span class="o">})</span>
+<span class="c">// or async:</span>
+<span class="k">await</span> <span class="v">mutation</span><span class="o">.</span><span class="f">mutateAsync</span><span class="o">(</span><span class="o">{</span> <span class="p">name</span><span class="o">:</span> <span class="s">'Alice'</span> <span class="o">})</span></pre>
+            </div>
+            <div>
+              <div class="section-label">optimistic update pattern</div>
+              <pre><span class="f">useMutation</span><span class="o">({</span>
+  <span class="p">mutationFn</span><span class="o">:</span> <span class="v">updateUser</span><span class="o">,</span>
+
+  <span class="c">// 1. cancel in-flight, snapshot, apply</span>
+  <span class="p">onMutate</span><span class="o">:</span> <span class="k">async</span> <span class="o">(</span><span class="v">patch</span><span class="o">)</span> <span class="k">=></span> <span class="o">{</span>
+    <span class="k">await</span> <span class="v">queryClient</span><span class="o">.</span><span class="f">cancelQueries</span><span class="o">({</span>
+      <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">patch</span><span class="o">.</span><span class="v">id</span><span class="o">]</span>
+    <span class="o">})</span>
+    <span class="k">const</span> <span class="v">prev</span> <span class="o">=</span> <span class="v">queryClient</span><span class="o">.</span><span class="f">getQueryData</span><span class="o">(</span>
+      <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">patch</span><span class="o">.</span><span class="v">id</span><span class="o">]</span>
+    <span class="o">)</span>
+    <span class="v">queryClient</span><span class="o">.</span><span class="f">setQueryData</span><span class="o">(</span>
+      <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">patch</span><span class="o">.</span><span class="v">id</span><span class="o">],</span>
+      <span class="o">(</span><span class="v">old</span><span class="o">)</span> <span class="k">=></span> <span class="o">({</span> <span class="o">...</span><span class="v">old</span><span class="o">,</span> <span class="o">...</span><span class="v">patch</span> <span class="o">})</span>
+    <span class="o">)</span>
+    <span class="k">return</span> <span class="o">{</span> <span class="v">prev</span> <span class="o">}</span>       <span class="c">// pass to onError</span>
+  <span class="o">},</span>
+
+  <span class="c">// 2. rollback on error</span>
+  <span class="p">onError</span><span class="o">:</span> <span class="o">(</span><span class="v">err</span><span class="o">,</span> <span class="v">patch</span><span class="o">,</span> <span class="v">ctx</span><span class="o">)</span> <span class="k">=></span> <span class="o">{</span>
+    <span class="v">queryClient</span><span class="o">.</span><span class="f">setQueryData</span><span class="o">(</span>
+      <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">patch</span><span class="o">.</span><span class="v">id</span><span class="o">],</span> <span class="v">ctx</span><span class="o">.</span><span class="v">prev</span>
+    <span class="o">)</span>
+  <span class="o">},</span>
+
+  <span class="c">// 3. always sync with server</span>
+  <span class="p">onSettled</span><span class="o">:</span> <span class="o">(</span><span class="v">data</span><span class="o">,</span> <span class="v">err</span><span class="o">,</span> <span class="v">patch</span><span class="o">)</span> <span class="k">=></span> <span class="o">{</span>
+    <span class="v">queryClient</span><span class="o">.</span><span class="f">invalidateQueries</span><span class="o">({</span>
+      <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="v">patch</span><span class="o">.</span><span class="v">id</span><span class="o">]</span>
+    <span class="o">})</span>
+  <span class="o">},</span>
+<span class="o">})</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- prefetch -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #5dffcc"></div>
+          <h2>Prefetching</h2>
+          <span class="tag">prefetchQuery</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            Warm the cache before the user navigates — e.g. on hover or in a
+            route loader.
+          </p>
+          <pre><span class="c">// on hover / before navigation</span>
+<span class="k">const</span> <span class="f">handleHover</span> <span class="o">=</span> <span class="o">()</span> <span class="k">=></span> <span class="o">{</span>
+  <span class="v">queryClient</span><span class="o">.</span><span class="f">prefetchQuery</span><span class="o">({</span>
+    <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">id</span><span class="o">],</span>
+    <span class="p">queryFn</span><span class="o">:</span> <span class="o">()</span> <span class="k">=></span> <span class="f">fetchUser</span><span class="o">(</span><span class="v">id</span><span class="o">),</span>
+    <span class="p">staleTime</span><span class="o">:</span> <span class="n">10_000</span><span class="o">,</span> <span class="c">// skip if fresh</span>
+  <span class="o">})</span>
+<span class="o">}</span>
+
+<span class="c">// read without subscribing (no re-render)</span>
+<span class="k">const</span> <span class="v">cached</span> <span class="o">=</span> <span class="v">queryClient</span><span class="o">.</span><span class="f">getQueryData</span><span class="o">(</span>
+  <span class="o">[</span><span class="s">'users'</span><span class="o">,</span> <span class="s">'detail'</span><span class="o">,</span> <span class="v">id</span><span class="o">]</span>
+<span class="o">)</span></pre>
+        </div>
+      </div>
+
+      <!-- GraphQL variant -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot" style="background: #ff5d8f"></div>
+          <h2>With GraphQL (graphql-request)</h2>
+          <span class="tag">graphql</span>
+        </div>
+        <div class="card-body">
+          <p class="note">
+            TanStack Query is transport-agnostic — swap the
+            <strong>queryFn</strong> for a GraphQL client.
+          </p>
+          <pre><span class="k">import</span> <span class="o">{</span> <span class="v">GraphQLClient</span><span class="o">,</span> <span class="v">gql</span> <span class="o">}</span> <span class="k">from</span> <span class="s">'graphql-request'</span>
+
+<span class="k">const</span> <span class="v">client</span> <span class="o">=</span> <span class="k">new</span> <span class="f">GraphQLClient</span><span class="o">(</span><span class="s">'/graphql'</span><span class="o">,</span> <span class="o">{</span>
+  <span class="p">headers</span><span class="o">:</span> <span class="o">{</span> <span class="p">authorization</span><span class="o">:</span> <span class="s">`Bearer <span class="o">${</span><span class="v">token</span><span class="o">}</span>`</span> <span class="o">},</span>
+<span class="o">})</span>
+
+<span class="k">const</span> <span class="v">GET_USER</span> <span class="o">=</span> <span class="f">gql</span><span class="s">`
+  query GetUser($id: ID!) {
+    user(id: $id) { id name email }
+  }
+`</span>
+
+<span class="f">useQuery</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'user'</span><span class="o">,</span> <span class="v">id</span><span class="o">],</span>
+  <span class="p">queryFn</span><span class="o">:</span> <span class="o">()</span> <span class="k">=></span>
+    <span class="v">client</span><span class="o">.</span><span class="f">request</span><span class="o">(</span><span class="v">GET_USER</span><span class="o">,</span> <span class="o">{</span> <span class="p">id</span> <span class="o">}),</span>
+<span class="o">})</span></pre>
+        </div>
+      </div>
+
+      <!-- staleTime gcTime -->
+      <div class="card card-wide">
+        <div class="card-header">
+          <div class="card-dot" style="background: #5d9fff"></div>
+          <h2>staleTime vs gcTime — Mental Model</h2>
+          <span class="tag">cache lifecycle</span>
+        </div>
+        <div class="card-body">
+          <div class="inline-grid">
+            <div>
+              <pre><span class="c">// staleTime: how long data is "fresh"</span>
+<span class="c">// → no background refetch while fresh</span>
+<span class="c">// default: 0 (always stale immediately)</span>
+
+<span class="c">// gcTime: how long unused cache survives</span>
+<span class="c">// → removed after all observers unmount</span>
+<span class="c">// default: 5 minutes</span>
+
+<span class="f">useQuery</span><span class="o">({</span>
+  <span class="p">queryKey</span><span class="o">:</span> <span class="o">[</span><span class="s">'config'</span><span class="o">],</span>
+  <span class="p">queryFn</span><span class="o">:</span> <span class="v">fetchConfig</span><span class="o">,</span>
+  <span class="p">staleTime</span><span class="o">:</span> <span class="t">Infinity</span><span class="o">,</span>  <span class="c">// never refetch automatically</span>
+  <span class="p">gcTime</span><span class="o">:</span> <span class="t">Infinity</span><span class="o">,</span>    <span class="c">// keep forever in memory</span>
+<span class="o">})</span></pre>
+            </div>
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                justify-content: center;
+              "
+            >
+              <div
+                style="
+                  background: #0d0d14;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  padding: 14px;
+                "
+              >
+                <div
+                  style="
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 0.7rem;
+                    color: var(--muted);
+                    margin-bottom: 8px;
+                  "
+                >
+                  LIFECYCLE
+                </div>
+                <div
+                  style="
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 0.72rem;
+                    line-height: 2;
+                  "
+                >
+                  <span style="color: var(--accent)">fetch</span> → data arrives
+                  → <span style="color: var(--accent2)">FRESH</span><br />
+                  → staleTime expires →
+                  <span style="color: var(--accent3)">STALE</span><br />
+                  → window focus / remount →
+                  <span style="color: var(--accent)">refetch</span><br />
+                  → component unmounts → observer gone<br />
+                  → gcTime expires →
+                  <span style="color: var(--muted)">removed from cache</span>
+                </div>
+              </div>
+              <div class="pill-row" style="margin-top: 0">
+                <span class="pill y">staleTime: 0 → always refetch</span>
+                <span class="pill g">staleTime: Infinity → fetch once</span>
+                <span class="pill r">gcTime: 0 → no background cache</span>
+                <span class="pill b">gcTime: Infinity → keep forever</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>// tanstack-query-cheatsheet · v5 · react</p>
+      <p>tanstack.com/query/latest/docs</p>
+    </footer>
+  </body>
+</html>
